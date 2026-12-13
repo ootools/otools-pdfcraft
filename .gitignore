@@ -9,6 +9,12 @@ target/
 # 不入库：只保留 upstream.pin 里的 commit SHA，按需 node scripts/fetch-upstream.mjs 拉取
 /upstream/
 
+# ---- 界面翻译目录 ----
+# 不入库：只保留 upstream/craft-i18n.rev 里的 SHA，按需 node scripts/fetch-i18n.mjs 拉取，
+# 构建时经 CRAFT_I18N_DIR 嵌进 WASM（缺失则界面只有英文）
+/i18n/
+.i18n.tgz
+
 # ---- 依赖 ----
 node_modules/
 

@@ -50,6 +50,15 @@ if (run('node', [path.join(repoRoot, 'scripts', 'fetch-upstream.mjs')]) !== 0) {
   process.exit(1);
 }
 
+// ---------------------------------------------------------------- 界面翻译目录
+// craft-i18n 不在 pdfcraft 源码里；build.rs 只有读到 CRAFT_I18N_DIR 才会把
+// 中文等 catalog 嵌进 WASM。不拉的话整个界面只有英文（跟随宿主语言也无从切换）。
+// 先确保 i18n/ 就位（codeload tarball，pin 到 upstream/craft-i18n.rev）。
+if (run('node', [path.join(repoRoot, 'scripts', 'fetch-i18n.mjs')]) !== 0) {
+  console.error('界面翻译目录就位失败：见上面的错误。');
+  process.exit(1);
+}
+
 // ---------------------------------------------------------------- git 通道
 //
 // 上游 crate 里有 git 依赖（craft-ui / craft-libs / filmcraft）。这些 URL 写成 https，
@@ -66,6 +75,11 @@ function githubHttpsWorks() {
 }
 
 const env = { ...process.env, CARGO_NET_GIT_FETCH_WITH_CLI: 'true' };
+
+// 把 craft-i18n 的 catalogs 嵌进 WASM。build.rs 用 include_str! 读绝对路径，
+// CRAFT_I18N_REQUIRED=1 让「翻译目录缺失」直接构建失败，而不是静默出英文包。
+env.CRAFT_I18N_DIR = path.join(repoRoot, 'i18n');
+env.CRAFT_I18N_REQUIRED = '1';
 if (process.env.CI !== 'true' && env.OT_GIT_SSH_REWRITE !== '0' && !githubHttpsWorks()) {
   console.log('▸ github.com 的 https 不通，本次构建把 https://github.com/ 改写到 git@github.com:（仅进程内生效）');
   env.GIT_CONFIG_COUNT = '1';
